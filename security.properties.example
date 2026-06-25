@@ -1,0 +1,13 @@
+# Copie este arquivo para security.properties antes de rodar em ambiente local.
+# Para GitHub, mantenha apenas este template versionado.
+
+# Chave AES-256 (exatamente 32 caracteres)
+aes.key=APS2026DemoKeyForGitHubOnlyKey!!
+
+# Usuários cadastrados: user.<nome>=<senha>
+user.admin=troque-esta-senha
+user.inspetor1=troque-esta-senha
+user.inspetor2=troque-esta-senha
+user.salesopolis=troque-esta-senha
+user.rmsp=troque-esta-senha
+user.mogi=troque-esta-senha

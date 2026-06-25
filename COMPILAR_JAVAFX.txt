@@ -1,0 +1,71 @@
+## COMPILAÇÃO E EXECUÇÃO — JavaFX GUI
+
+### 1. Baixar o JavaFX SDK
+Acesse: https://gluonhq.com/products/javafx/
+Baixe o JavaFX SDK 21 (LTS) para seu sistema operacional.
+Extraia em uma pasta, ex: C:\javafx-sdk-21\ (Windows) ou ~/javafx-sdk-21/ (Linux/Mac)
+
+### 2. Compilar
+
+Windows:
+  javac --module-path C:\javafx-sdk-21\lib --add-modules javafx.controls,javafx.fxml -cp . MonitorServerGUI.java TratadorClienteGUI.java
+  javac --module-path C:\javafx-sdk-21\lib --add-modules javafx.controls,javafx.fxml -cp . MonitorClientGUI.java
+
+Linux/Mac:
+  javac --module-path ~/javafx-sdk-21/lib --add-modules javafx.controls,javafx.fxml -cp . MonitorServerGUI.java
+  javac --module-path ~/javafx-sdk-21/lib --add-modules javafx.controls,javafx.fxml -cp . MonitorClientGUI.java
+
+### 3. Executar
+
+Servidor (abrir primeiro):
+  java --module-path ~/javafx-sdk-21/lib --add-modules javafx.controls,javafx.fxml MonitorServerGUI
+
+Cliente inspetor (abrir um por equipe):
+  java --module-path ~/javafx-sdk-21/lib --add-modules javafx.controls,javafx.fxml MonitorClientGUI
+
+### Usando IntelliJ IDEA (mais fácil):
+  1. File > Project Structure > Libraries > Add > JavaFX SDK lib/
+  2. Run > Edit Configurations > VM Options:
+     --module-path /caminho/javafx-sdk-21/lib --add-modules javafx.controls,javafx.fxml
+  3. Run normalmente
+
+### Alternativa sem configurar módulos (Maven):
+  Use o pom.xml abaixo para gerenciar o JavaFX automaticamente com Maven.
+
+### pom.xml (Maven — copie na raiz do projeto):
+<?xml version="1.0" encoding="UTF-8"?>
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>br.edu.aps</groupId>
+  <artifactId>monitor-ambiental</artifactId>
+  <version>1.0</version>
+  <properties>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+    <javafx.version>21.0.2</javafx.version>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>org.openjfx</groupId><artifactId>javafx-controls</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId><artifactId>javafx-fxml</artifactId>
+      <version>${javafx.version}</version>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.openjfx</groupId>
+        <artifactId>javafx-maven-plugin</artifactId>
+        <version>0.0.8</version>
+        <configuration>
+          <mainClass>MonitorServerGUI</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
+
+  Depois: mvn javafx:run

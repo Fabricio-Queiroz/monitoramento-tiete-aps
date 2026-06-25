@@ -1,0 +1,11 @@
+*.class
+*.db
+*.log
+log_monitoramento.txt
+arquivos_recebidos/
+relatorio_*.csv
+security.properties
+.DS_Store
+
+# Config local de ferramentas
+.claude/

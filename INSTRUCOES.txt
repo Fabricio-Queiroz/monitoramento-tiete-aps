@@ -1,0 +1,100 @@
+## INSTRUÇÕES DE COMPILAÇÃO E EXECUÇÃO
+
+=======================================================================
+  VERSÃO CLI (sem interface gráfica)
+=======================================================================
+
+### Dependência opcional — SQLite JDBC
+Para persistência no banco de dados, o arquivo sqlite-jdbc-3.45.1.0.jar
+já está na pasta do projeto.
+Sem o jar, o sistema funciona normalmente sem persistência.
+
+### Configuração de segurança antes de executar
+1. Copie `security.properties.example` para `security.properties`
+2. Defina uma chave AES com 32 caracteres
+3. Ajuste os usuários/senhas locais
+4. Não publique `security.properties` no GitHub
+
+### Compilar todos os arquivos CLI
+javac -cp .:sqlite-jdbc-3.45.1.0.jar DatabaseManager.java SecurityManager.java MonitorServer.java MonitorClient.java FileServer.java MulticastReceiver.java EmailAlertService.java
+
+### Execução — abrir terminais separados (nesta ordem)
+
+  Terminal 1 — Servidor principal
+  java -cp .:sqlite-jdbc-3.45.1.0.jar MonitorServer
+
+  Terminal 2 (opcional) — Servidor de arquivos
+  java FileServer
+
+  Terminal 3, 4, 5... — Clientes inspetores
+  java -cp .:sqlite-jdbc-3.45.1.0.jar MonitorClient
+    → Informe usuário e senha quando solicitado
+
+=======================================================================
+  VERSÃO GUI (JavaFX)
+=======================================================================
+
+Requer OpenJFX 11 instalado via:  sudo apt install openjfx
+Os JARs ficam em /usr/share/java/
+
+### Definir variável de classpath (uma vez por sessão de terminal)
+export JAVAFX_CP="/usr/share/java/javafx-controls.jar:/usr/share/java/javafx-graphics.jar:/usr/share/java/javafx-base.jar:/usr/share/java/javafx-fxml.jar"
+
+### Compilar os arquivos GUI (após compilar os CLI acima)
+javac -cp ".:sqlite-jdbc-3.45.1.0.jar:$JAVAFX_CP" MonitorServerGUI.java
+javac -cp ".:$JAVAFX_CP" MonitorClientGUI.java
+
+### Executar GUI
+  Servidor GUI:
+  java -cp ".:sqlite-jdbc-3.45.1.0.jar:$JAVAFX_CP" MonitorServerGUI
+
+  Cliente GUI:
+  java -cp ".:$JAVAFX_CP" MonitorClientGUI
+
+=======================================================================
+  CREDENCIAIS PADRÃO (definidas em security.properties)
+=======================================================================
+  Defina credenciais locais em `security.properties`
+  O repositório inclui apenas `security.properties.example`
+
+=======================================================================
+  COMANDOS DO CLIENTE (após autenticar)
+=======================================================================
+  /relatorio pH:6.2, DBO:45mg/L, Temp:24C   → envia leitura ambiental
+  /alerta Descarte ilegal detectado na Unidade B  → alerta para todos
+  /arquivo relatorio_quimico.pdf             → envia arquivo ao servidor
+  /status                                    → lista equipes conectadas
+  /sair                                      → desconecta
+
+=======================================================================
+  COMANDOS DO SERVIDOR (no terminal do servidor CLI)
+=======================================================================
+  ALERTA Nível crítico de DBO detectado no Km 47 → alerta multicast + broadcast
+  LISTAR                                          → lista clientes conectados
+  SAIR                                            → encerra servidor
+
+=======================================================================
+  ESTRUTURA DE ARQUIVOS
+=======================================================================
+  MonitorServer.java      → Servidor TCP + auth AES-256 + multicast + SQLite
+  TratadorCliente         → Classe interna em MonitorServer.java
+  MonitorServerGUI.java   → Servidor com interface JavaFX (dashboard, gráficos)
+  TratadorV2              → Classe interna em MonitorServerGUI.java
+  MonitorClient.java      → Cliente TCP + auth + criptografia + multicast
+  MonitorClientGUI.java   → Cliente com interface JavaFX
+  FileServer.java         → Servidor de arquivos (porta 5001)
+  MulticastReceiver.java  → Receptor multicast standalone (porta 6000)
+  DatabaseManager.java    → Persistência SQLite (mensagens, leituras, alertas, sessões)
+  SecurityManager.java    → Criptografia AES-256-CBC + autenticação SHA-256
+  EmailAlertService.java  → Notificações por e-mail (modo demo — sem javax.mail)
+  security.properties     → Chave AES e credenciais (NÃO versionar)
+  sqlite-jdbc-3.45.1.0.jar → Driver SQLite
+  log_monitoramento.txt   → Log automático das sessões (criado em execução)
+  arquivos_recebidos/     → Diretório onde chegam os arquivos enviados (criado em execução)
+
+=======================================================================
+  PORTAS DE REDE
+=======================================================================
+  5000  TCP       Servidor ↔ clientes (mensagens criptografadas)
+  5001  TCP       FileServer (upload de arquivos)
+  6000  UDP       Multicast de alertas (grupo 230.0.0.1)
